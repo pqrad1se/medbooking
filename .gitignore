@@ -1,0 +1,13 @@
+.env
+.env.local
+
+bin/
+dist/
+build/
+*.exe
+*.out
+coverage.*
+
+.idea/
+.vscode/
+.DS_Store
