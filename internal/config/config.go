@@ -13,6 +13,7 @@ type Config struct {
 	Version  string
 	Env      string
 	HTTPPort string
+	Timezone string
 
 	DBHost     string
 	DBPort     string
@@ -30,6 +31,7 @@ func Load() (*Config, error) {
 		Version:    getEnv("APP_VERSION", "1.0.0"),
 		Env:        getEnv("APP_ENV", "development"),
 		HTTPPort:   getEnv("HTTP_PORT", "8080"),
+		Timezone:   getEnv("APP_TIMEZONE", "Europe/Moscow"),
 		DBHost:     os.Getenv("DB_HOST"),
 		DBPort:     getEnv("DB_PORT", "5432"),
 		DBUser:     os.Getenv("DB_USER"),

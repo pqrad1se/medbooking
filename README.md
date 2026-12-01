@@ -53,3 +53,20 @@ docker compose run --rm migrate -path=/migrations \
 export TEST_DATABASE_URL="postgres://medbooking:change_me@localhost:5433/medbooking_test?sslmode=disable"
 go test -tags=integration -v ./internal/repository/...
 ```
+
+## ЛР 7
+
+```bash
+docker compose up --build -d
+docker compose exec -T db psql -U medbooking -d medbooking < scripts/seed.sql
+go test ./...
+```
+
+`scripts/seed.sql` добавляет клиента, двух специалистов с графиком пн–пт 09:00–18:00 и три процедуры.
+
+Пример записи на приём:
+
+```bash
+curl -i -X POST http://localhost:8080/api/v1/appointments -H "Content-Type: application/json" \
+  -d '{"clientId":"11111111-1111-1111-1111-111111111111","specialistId":"aaaaaaaa-0000-0000-0000-000000000001","procedureId":"bbbbbbbb-0000-0000-0000-000000000001","startAt":"2027-01-12T10:00:00+03:00"}'
+```

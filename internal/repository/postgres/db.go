@@ -38,11 +38,11 @@ func mapError(err error) error {
 	if errors.As(err, &pgErr) {
 		switch pgErr.Code {
 		case "23505":
-			return fmt.Errorf("%w: %s", domain.ErrAlreadyExists, pgErr.ConstraintName)
+			return domain.NewError(domain.ErrAlreadyExists, "duplicate value violates %s", pgErr.ConstraintName)
 		case "23503":
-			return fmt.Errorf("%w: %s", domain.ErrConflict, pgErr.ConstraintName)
+			return domain.NewError(domain.ErrConflict, "related records exist (%s)", pgErr.ConstraintName)
 		case "23514", "22P02":
-			return fmt.Errorf("%w: %s", domain.ErrInvalidInput, pgErr.Message)
+			return domain.NewError(domain.ErrInvalidInput, "%s", pgErr.Message)
 		}
 	}
 	return fmt.Errorf("database error: %w", err)
@@ -54,7 +54,7 @@ func checkID(ids ...string) error {
 	for _, id := range ids {
 		var u pgtype.UUID
 		if err := u.Scan(id); err != nil {
-			return fmt.Errorf("%w: invalid id %q", domain.ErrInvalidInput, id)
+			return domain.NewError(domain.ErrInvalidInput, "invalid id %q", id)
 		}
 	}
 	return nil

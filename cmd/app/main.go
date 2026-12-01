@@ -9,15 +9,23 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+	_ "time/tzdata"
 
 	"github.com/pqrad1se/medbooking/internal/config"
 	"github.com/pqrad1se/medbooking/internal/database"
 	"github.com/pqrad1se/medbooking/internal/handler"
+	"github.com/pqrad1se/medbooking/internal/repository/postgres"
 	"github.com/pqrad1se/medbooking/internal/service"
 )
 
 func main() {
 	cfg, err := config.Load()
+	if err != nil {
+		slog.Error("config", "err", err)
+		os.Exit(1)
+	}
+
+	loc, err := time.LoadLocation(cfg.Timezone)
 	if err != nil {
 		slog.Error("config", "err", err)
 		os.Exit(1)
@@ -33,8 +41,23 @@ func main() {
 	}
 	defer pool.Close()
 
+	users := postgres.NewUserRepo(pool)
+	procedures := postgres.NewProcedureRepo(pool)
+	specialists := postgres.NewSpecialistRepo(pool)
+	schedules := postgres.NewScheduleRepo(pool)
+	appointments := postgres.NewAppointmentRepo(pool)
+
+	procedureSvc := service.NewProcedureService(procedures)
+	specialistSvc := service.NewSpecialistService(specialists)
+	appointmentSvc := service.NewAppointmentService(appointments, procedures, specialists, schedules, users, loc, time.Now)
 	healthSvc := service.NewHealthService(pool, cfg.AppName, cfg.Version, cfg.Env)
-	router := handler.NewRouter(handler.NewHealthHandler(healthSvc))
+
+	router := handler.NewRouter(handler.Handlers{
+		Health:       handler.NewHealthHandler(healthSvc),
+		Procedures:   handler.NewProcedureHandler(procedureSvc),
+		Specialists:  handler.NewSpecialistHandler(specialistSvc),
+		Appointments: handler.NewAppointmentHandler(appointmentSvc),
+	})
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.HTTPPort,
