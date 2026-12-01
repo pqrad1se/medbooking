@@ -1,0 +1,57 @@
+erDiagram
+    USERS ||--o| SPECIALISTS : "1:0..1"
+    USERS ||--o{ APPOINTMENTS : "1:N"
+    SPECIALISTS ||--o{ WORK_SCHEDULES : "1:N"
+    SPECIALISTS ||--o{ SPECIALIST_PROCEDURES : "1:N"
+    PROCEDURES ||--o{ SPECIALIST_PROCEDURES : "1:N"
+    SPECIALISTS ||--o{ APPOINTMENTS : "1:N"
+    PROCEDURES ||--o{ APPOINTMENTS : "1:N"
+
+    USERS {
+        uuid id PK
+        varchar email UK "NOT NULL"
+        varchar password_hash "NOT NULL"
+        varchar full_name "NOT NULL"
+        varchar phone
+        varchar role "client | specialist | admin"
+        timestamptz created_at
+    }
+    SPECIALISTS {
+        uuid id PK
+        uuid user_id FK,UK "CASCADE"
+        varchar specialization "NOT NULL"
+        text bio
+        boolean is_active "DEFAULT true"
+        timestamptz created_at
+    }
+    PROCEDURES {
+        uuid id PK
+        varchar name UK "NOT NULL"
+        text description
+        int duration_min "CHECK 15..480"
+        numeric price "CHECK >= 0"
+        timestamptz created_at
+    }
+    SPECIALIST_PROCEDURES {
+        uuid specialist_id PK,FK "CASCADE"
+        uuid procedure_id PK,FK "CASCADE"
+    }
+    WORK_SCHEDULES {
+        uuid id PK
+        uuid specialist_id FK "CASCADE"
+        smallint weekday "CHECK 1..7"
+        time start_time "NOT NULL"
+        time end_time "CHECK > start_time"
+    }
+    APPOINTMENTS {
+        uuid id PK
+        uuid client_id FK "RESTRICT"
+        uuid specialist_id FK "RESTRICT"
+        uuid procedure_id FK "RESTRICT"
+        timestamptz start_at "NOT NULL"
+        timestamptz end_at "CHECK > start_at"
+        varchar status "scheduled | completed | cancelled"
+        text comment
+        timestamptz created_at
+        timestamptz updated_at
+    }

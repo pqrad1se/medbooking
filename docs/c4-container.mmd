@@ -1,0 +1,30 @@
+flowchart TB
+    client(["<b>Клиент</b><br/>[Person]<br/>Записывается на приём,<br/>отменяет визиты"])
+    specialist(["<b>Специалист</b><br/>[Person]<br/>Врач или мастер,<br/>смотрит своё расписание"])
+    admin(["<b>Администратор</b><br/>[Person]<br/>Ведёт справочник процедур<br/>и специалистов"])
+
+    subgraph boundary["MedBooking [Software System]"]
+        direction TB
+        web["<b>Web-клиент</b><br/>[Container: SPA]<br/>Каталог, запись,<br/>личный кабинет"]
+        api["<b>Backend API</b><br/>[Container: Go, net/http]<br/>REST API /api/v1,<br/>правила записи"]
+        migrate["<b>Migrator</b><br/>[Container: golang-migrate]<br/>SQL-миграции"]
+        db[("<b>PostgreSQL 16</b><br/>[Container: Database]<br/>Пользователи, специалисты,<br/>процедуры, графики, записи")]
+    end
+
+    sms["<b>SMS-шлюз</b><br/>[External System]<br/>Напоминания о визите"]
+
+    client -- "HTTPS" --> web
+    specialist -- "HTTPS" --> web
+    admin -- "HTTPS" --> web
+    web -- "JSON / HTTPS" --> api
+    api -- "SQL (pgx)" --> db
+    migrate -- "SQL" --> db
+    api -. "HTTPS" .-> sms
+
+    classDef person fill:#08427B,stroke:#073B6F,color:#fff
+    classDef container fill:#1168BD,stroke:#0B4884,color:#fff
+    classDef external fill:#999,stroke:#6B6B6B,color:#fff
+    class client,specialist,admin person
+    class web,api,migrate,db container
+    class sms external
+    style boundary fill:#fff,stroke:#444,stroke-dasharray: 6 4
