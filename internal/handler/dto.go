@@ -13,11 +13,12 @@ func init() {
 	decimal.MarshalJSONWithoutQuotes = true
 }
 
+// Числовые поля — указатели, чтобы отличить «поле не передано» от нуля.
 type ProcedureRequest struct {
-	Name        string          `json:"name"`
-	Description string          `json:"description"`
-	DurationMin int             `json:"durationMin"`
-	Price       decimal.Decimal `json:"price"`
+	Name        *string  `json:"name" validate:"required,notblank,min=3,max=150"`
+	Description string   `json:"description" validate:"max=2000"`
+	DurationMin *int     `json:"durationMin" validate:"required,min=15,max=480"`
+	Price       *float64 `json:"price" validate:"required,gte=0,lte=99999999.99,money"`
 }
 
 type ProcedureResponse struct {
@@ -59,11 +60,17 @@ func toSpecialistResponse(s *domain.Specialist) SpecialistResponse {
 }
 
 type CreateAppointmentRequest struct {
-	ClientID     string    `json:"clientId"`
-	SpecialistID string    `json:"specialistId"`
-	ProcedureID  string    `json:"procedureId"`
-	StartAt      time.Time `json:"startAt"`
-	Comment      string    `json:"comment"`
+	ClientID     string     `json:"clientId" validate:"required,uuid"`
+	SpecialistID string     `json:"specialistId" validate:"required,uuid"`
+	ProcedureID  string     `json:"procedureId" validate:"required,uuid"`
+	StartAt      *time.Time `json:"startAt" validate:"required"`
+	Comment      string     `json:"comment" validate:"max=500"`
+}
+
+type ListAppointmentsQuery struct {
+	SpecialistID string    `json:"specialistId" validate:"required,uuid"`
+	From         time.Time `json:"from" validate:"required"`
+	To           time.Time `json:"to" validate:"required,gtfield=From"`
 }
 
 type AppointmentResponse struct {

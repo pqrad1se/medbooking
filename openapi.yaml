@@ -32,10 +32,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserResponse'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
           $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
 
   /auth/login:
     post:
@@ -55,10 +60,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TokenResponse'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
 
   /procedures:
     get:
@@ -76,8 +86,13 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ProcedureResponse'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
     post:
       tags: [Procedures]
       summary: Добавить процедуру (admin)
@@ -95,6 +110,8 @@ paths:
               schema:
                 type: string
               example: /api/v1/procedures/3f1c1b0e-6a52-4a0f-9a35-0b1e4c2f7d11
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
           content:
             application/json:
               schema:
@@ -107,6 +124,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
 
   /procedures/{id}:
     parameters:
@@ -121,10 +140,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProcedureResponse'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
     put:
       tags: [Procedures]
       summary: Изменить процедуру (admin)
@@ -141,22 +165,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProcedureResponse'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
     delete:
       tags: [Procedures]
       summary: Удалить процедуру (admin)
       responses:
         '204':
           description: Удалено
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
 
   /specialists:
     get:
@@ -175,6 +212,12 @@ paths:
                 items:
                   $ref: '#/components/schemas/SpecialistResponse'
 
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
   /specialists/{id}:
     parameters:
       - $ref: '#/components/parameters/Id'
@@ -188,8 +231,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpecialistResponse'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
         '404':
           $ref: '#/components/responses/NotFound'
+
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
 
   /appointments:
     get:
@@ -225,8 +276,13 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/AppointmentResponse'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
     post:
       tags: [Appointments]
       summary: Записаться на приём
@@ -243,6 +299,8 @@ paths:
             Location:
               schema:
                 type: string
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
           content:
             application/json:
               schema:
@@ -253,6 +311,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
 
   /appointments/{id}:
     parameters:
@@ -267,8 +327,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AppointmentResponse'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
         '404':
           $ref: '#/components/responses/NotFound'
+
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
 
   /appointments/{id}/cancel:
     parameters:
@@ -283,10 +351,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AppointmentResponse'
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/XRequestID'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
 
 components:
   securitySchemes:
@@ -325,32 +401,37 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
+            $ref: '#/components/schemas/Error'
     Unauthorized:
       description: Нет токена или он недействителен
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
+            $ref: '#/components/schemas/Error'
     Forbidden:
       description: Недостаточно прав
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
+            $ref: '#/components/schemas/Error'
     NotFound:
       description: Не найдено
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
+            $ref: '#/components/schemas/Error'
     Conflict:
       description: Конфликт
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
-
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Внутренняя ошибка сервера (подробности только в журнале)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
   schemas:
     RegisterRequest:
       type: object
@@ -517,18 +598,44 @@ components:
           type: string
           format: date-time
 
-    ErrorResponse:
+    Error:
       type: object
+      required: [error]
       properties:
-        code:
-          type: string
-          example: INVALID_INPUT
-        message:
-          type: string
-          example: appointment cannot start in the past
-        timestamp:
-          type: string
-          format: date-time
-
+        error:
+          type: object
+          required: [code, message, requestId, timestamp]
+          properties:
+            code:
+              type: string
+              enum: [VALIDATION_ERROR, MALFORMED_JSON, INVALID_INPUT, NOT_FOUND, CONFLICT, INTERNAL_ERROR]
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: request validation failed
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                    example: price
+                  issue:
+                    type: string
+                    example: must be greater than or equal to 0
+            requestId:
+              type: string
+              format: uuid
+              description: совпадает с заголовком X-Request-ID
+            timestamp:
+              type: string
+              format: date-time
+  headers:
+    XRequestID:
+      description: Идентификатор запроса
+      schema:
+        type: string
+        format: uuid
 security:
   - bearerAuth: []

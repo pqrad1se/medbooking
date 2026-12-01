@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/shopspring/decimal"
+
 	"github.com/pqrad1se/medbooking/internal/domain"
 	"github.com/pqrad1se/medbooking/internal/service"
 )
@@ -24,83 +26,91 @@ func NewProcedureHandler(svc ProcedureService) *ProcedureHandler {
 	return &ProcedureHandler{svc: svc}
 }
 
-func (h *ProcedureHandler) Create(w http.ResponseWriter, r *http.Request) {
-	var req ProcedureRequest
-	if err := readJSON(r, &req); err != nil {
-		writeError(w, r, err)
-		return
-	}
-
-	p, err := h.svc.Create(r.Context(), toProcedureInput(req))
+func (h *ProcedureHandler) Create(w http.ResponseWriter, r *http.Request) error {
+	in, err := readProcedure(w, r)
 	if err != nil {
-		writeError(w, r, err)
-		return
+		return err
+	}
+	p, err := h.svc.Create(r.Context(), in)
+	if err != nil {
+		return err
 	}
 	w.Header().Set("Location", "/api/v1/procedures/"+p.ID)
 	writeJSON(w, http.StatusCreated, toProcedureResponse(p))
+	return nil
 }
 
-func (h *ProcedureHandler) Get(w http.ResponseWriter, r *http.Request) {
-	p, err := h.svc.Get(r.Context(), r.PathValue("id"))
+func (h *ProcedureHandler) Get(w http.ResponseWriter, r *http.Request) error {
+	id, err := pathID(r)
 	if err != nil {
-		writeError(w, r, err)
-		return
+		return err
+	}
+	p, err := h.svc.Get(r.Context(), id)
+	if err != nil {
+		return err
 	}
 	writeJSON(w, http.StatusOK, toProcedureResponse(p))
+	return nil
 }
 
-func (h *ProcedureHandler) List(w http.ResponseWriter, r *http.Request) {
-	limit, err := queryInt(r, "limit", 20)
+func (h *ProcedureHandler) List(w http.ResponseWriter, r *http.Request) error {
+	page, err := parsePage(r)
 	if err != nil {
-		writeError(w, r, err)
-		return
+		return err
 	}
-	offset, err := queryInt(r, "offset", 0)
+	list, err := h.svc.List(r.Context(), page.Limit, page.Offset)
 	if err != nil {
-		writeError(w, r, err)
-		return
-	}
-
-	list, err := h.svc.List(r.Context(), limit, offset)
-	if err != nil {
-		writeError(w, r, err)
-		return
+		return err
 	}
 	resp := make([]ProcedureResponse, 0, len(list))
 	for i := range list {
 		resp = append(resp, toProcedureResponse(&list[i]))
 	}
 	writeJSON(w, http.StatusOK, resp)
+	return nil
 }
 
-func (h *ProcedureHandler) Update(w http.ResponseWriter, r *http.Request) {
-	var req ProcedureRequest
-	if err := readJSON(r, &req); err != nil {
-		writeError(w, r, err)
-		return
-	}
-
-	p, err := h.svc.Update(r.Context(), r.PathValue("id"), toProcedureInput(req))
+func (h *ProcedureHandler) Update(w http.ResponseWriter, r *http.Request) error {
+	id, err := pathID(r)
 	if err != nil {
-		writeError(w, r, err)
-		return
+		return err
+	}
+	in, err := readProcedure(w, r)
+	if err != nil {
+		return err
+	}
+	p, err := h.svc.Update(r.Context(), id, in)
+	if err != nil {
+		return err
 	}
 	writeJSON(w, http.StatusOK, toProcedureResponse(p))
+	return nil
 }
 
-func (h *ProcedureHandler) Delete(w http.ResponseWriter, r *http.Request) {
-	if err := h.svc.Delete(r.Context(), r.PathValue("id")); err != nil {
-		writeError(w, r, err)
-		return
+func (h *ProcedureHandler) Delete(w http.ResponseWriter, r *http.Request) error {
+	id, err := pathID(r)
+	if err != nil {
+		return err
+	}
+	if err := h.svc.Delete(r.Context(), id); err != nil {
+		return err
 	}
 	w.WriteHeader(http.StatusNoContent)
+	return nil
 }
 
-func toProcedureInput(req ProcedureRequest) service.ProcedureInput {
-	return service.ProcedureInput{
-		Name:        req.Name,
-		Description: req.Description,
-		DurationMin: req.DurationMin,
-		Price:       req.Price,
+func readProcedure(w http.ResponseWriter, r *http.Request) (service.ProcedureInput, error) {
+	var req ProcedureRequest
+	if err := readJSON(w, r, &req); err != nil {
+		return service.ProcedureInput{}, err
 	}
+	if err := validateStruct(req); err != nil {
+		return service.ProcedureInput{}, err
+	}
+	return service.ProcedureInput{
+		Name:        *req.Name,
+		Description: req.Description,
+		DurationMin: *req.DurationMin,
+		Price:       decimal.NewFromFloat(*req.Price).Round(2),
+	}, nil
 }

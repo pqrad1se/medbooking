@@ -14,11 +14,14 @@ import (
 	"github.com/pqrad1se/medbooking/internal/config"
 	"github.com/pqrad1se/medbooking/internal/database"
 	"github.com/pqrad1se/medbooking/internal/handler"
+	"github.com/pqrad1se/medbooking/internal/logging"
 	"github.com/pqrad1se/medbooking/internal/repository/postgres"
 	"github.com/pqrad1se/medbooking/internal/service"
 )
 
 func main() {
+	slog.SetDefault(slog.New(logging.ContextHandler{Handler: slog.NewTextHandler(os.Stdout, nil)}))
+
 	cfg, err := config.Load()
 	if err != nil {
 		slog.Error("config", "err", err)

@@ -20,35 +20,32 @@ func NewSpecialistHandler(svc SpecialistService) *SpecialistHandler {
 	return &SpecialistHandler{svc: svc}
 }
 
-func (h *SpecialistHandler) Get(w http.ResponseWriter, r *http.Request) {
-	s, err := h.svc.Get(r.Context(), r.PathValue("id"))
+func (h *SpecialistHandler) Get(w http.ResponseWriter, r *http.Request) error {
+	id, err := pathID(r)
 	if err != nil {
-		writeError(w, r, err)
-		return
+		return err
+	}
+	s, err := h.svc.Get(r.Context(), id)
+	if err != nil {
+		return err
 	}
 	writeJSON(w, http.StatusOK, toSpecialistResponse(s))
+	return nil
 }
 
-func (h *SpecialistHandler) List(w http.ResponseWriter, r *http.Request) {
-	limit, err := queryInt(r, "limit", 20)
+func (h *SpecialistHandler) List(w http.ResponseWriter, r *http.Request) error {
+	page, err := parsePage(r)
 	if err != nil {
-		writeError(w, r, err)
-		return
+		return err
 	}
-	offset, err := queryInt(r, "offset", 0)
+	list, err := h.svc.List(r.Context(), page.Limit, page.Offset)
 	if err != nil {
-		writeError(w, r, err)
-		return
-	}
-
-	list, err := h.svc.List(r.Context(), limit, offset)
-	if err != nil {
-		writeError(w, r, err)
-		return
+		return err
 	}
 	resp := make([]SpecialistResponse, 0, len(list))
 	for i := range list {
 		resp = append(resp, toSpecialistResponse(&list[i]))
 	}
 	writeJSON(w, http.StatusOK, resp)
+	return nil
 }
