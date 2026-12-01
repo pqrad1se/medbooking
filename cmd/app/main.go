@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/pqrad1se/medbooking/internal/config"
+	"github.com/pqrad1se/medbooking/internal/database"
 	"github.com/pqrad1se/medbooking/internal/handler"
 	"github.com/pqrad1se/medbooking/internal/service"
 )
@@ -22,7 +23,17 @@ func main() {
 		os.Exit(1)
 	}
 
-	healthSvc := service.NewHealthService(cfg.AppName, cfg.Version, cfg.Env)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	pool, err := database.Connect(ctx, cfg)
+	if err != nil {
+		slog.Error("database", "err", err)
+		os.Exit(1)
+	}
+	defer pool.Close()
+
+	healthSvc := service.NewHealthService(pool, cfg.AppName, cfg.Version, cfg.Env)
 	router := handler.NewRouter(handler.NewHealthHandler(healthSvc))
 
 	srv := &http.Server{
@@ -30,9 +41,6 @@ func main() {
 		Handler:           router,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
-
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 
 	go func() {
 		slog.Info("server started", "port", cfg.HTTPPort, "env", cfg.Env)

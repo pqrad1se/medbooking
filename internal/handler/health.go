@@ -17,6 +17,7 @@ func NewHealthHandler(svc *service.HealthService) *HealthHandler {
 
 type healthResponse struct {
 	Status      string `json:"status"`
+	DB          string `json:"db"`
 	AppName     string `json:"app_name"`
 	Version     string `json:"version"`
 	Environment string `json:"environment"`
@@ -25,8 +26,15 @@ type healthResponse struct {
 
 func (h *HealthHandler) Get(w http.ResponseWriter, r *http.Request) {
 	info := h.svc.Check(r.Context())
-	writeJSON(w, http.StatusOK, healthResponse{
+
+	status := http.StatusOK
+	if info.Status != "pass" {
+		status = http.StatusServiceUnavailable
+	}
+
+	writeJSON(w, status, healthResponse{
 		Status:      info.Status,
+		DB:          info.DB,
 		AppName:     info.AppName,
 		Version:     info.Version,
 		Environment: info.Environment,
