@@ -42,3 +42,14 @@ docker compose run --rm migrate -path=/migrations \
 docker compose run --rm migrate -path=/migrations \
   -database "postgres://medbooking:change_me@db:5432/medbooking?sslmode=disable" up
 ```
+
+## Тесты репозиториев (нужен запущенный docker compose)
+
+```bash
+docker compose exec db psql -U medbooking -d medbooking -c "CREATE DATABASE medbooking_test"
+docker compose run --rm migrate -path=/migrations \
+  -database "postgres://medbooking:change_me@db:5432/medbooking_test?sslmode=disable" up
+
+export TEST_DATABASE_URL="postgres://medbooking:change_me@localhost:5433/medbooking_test?sslmode=disable"
+go test -tags=integration -v ./internal/repository/...
+```

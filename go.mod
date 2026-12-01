@@ -2,7 +2,10 @@ module github.com/pqrad1se/medbooking
 
 go 1.24
 
-require github.com/jackc/pgx/v5 v5.7.2
+require (
+	github.com/jackc/pgx/v5 v5.7.2
+	github.com/shopspring/decimal v1.4.0
+)
 
 require (
 	github.com/jackc/pgpassfile v1.0.0 // indirect
