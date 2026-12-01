@@ -123,3 +123,23 @@ UNIQUE (specialist_id, weekday).
 
 Индексы: `appointments (specialist_id, start_at)`, `appointments (client_id, start_at)`,
 `appointments (procedure_id)`, `specialist_procedures (procedure_id)`.
+
+## REST API
+
+Полная спецификация: [openapi.yaml](openapi.yaml). Базовый путь `/api/v1`.
+
+| метод | путь | описание | доступ | код |
+|---|---|---|---|---|
+| POST | /auth/register | регистрация клиента | все | 201 |
+| POST | /auth/login | вход, получение токена | все | 200 |
+| GET | /procedures | список процедур | авторизован | 200 |
+| POST | /procedures | добавить процедуру | admin | 201 |
+| GET | /procedures/{id} | процедура по id | авторизован | 200 |
+| PUT | /procedures/{id} | изменить процедуру | admin | 200 |
+| DELETE | /procedures/{id} | удалить процедуру | admin | 204 |
+| GET | /specialists | список специалистов | авторизован | 200 |
+| GET | /specialists/{id} | специалист по id | авторизован | 200 |
+| GET | /appointments | расписание специалиста за период | specialist, admin | 200 |
+| POST | /appointments | записаться на приём | client | 201 |
+| GET | /appointments/{id} | запись по id | владелец, specialist, admin | 200 |
+| POST | /appointments/{id}/cancel | отменить запись | владелец, admin | 200 |
