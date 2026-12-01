@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+.env.local
+.idea/
+.vscode/
+.DS_Store
+bin/
+dist/
+build/
+*.out
+docs/
+README.md
+ARCHITECTURE.md
+openapi.yaml
+Dockerfile
+.dockerignore

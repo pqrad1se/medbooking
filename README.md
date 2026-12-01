@@ -14,3 +14,13 @@ cp .env.example .env
 go run ./cmd/app
 curl http://localhost:8080/api/v1/health
 ```
+
+## Docker
+
+```bash
+docker build -t medbooking:latest .
+docker run --name medbooking -d -p 8080:8080 -e HTTP_PORT=8080 medbooking:latest
+curl http://localhost:8080/api/v1/health
+docker logs medbooking
+docker stop medbooking && docker rm medbooking
+```
